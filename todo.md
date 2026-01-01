@@ -11,5 +11,5 @@
 - [x] Add error handling and logging for debugging
 - [x] Write tests for the endpoint
 - [x] Test endpoint with sample lead data
-- [ ] Deploy application to production
+- [x] Deploy application to production
 - [ ] Push project to GitHub (hbcu445 account)
