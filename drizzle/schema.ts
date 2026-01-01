@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { index, int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -25,4 +25,33 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Centralized lead storage table for collecting leads from multiple asset websites.
+ * Stores contact information, equipment interest, and source tracking.
+ */
+export const leads = mysqlTable("leads", {
+  id: int("id").autoincrement().primaryKey(),
+  /** Contact's full name */
+  name: varchar("name", { length: 255 }).notNull(),
+  /** Contact's email address */
+  email: varchar("email", { length: 320 }).notNull(),
+  /** Contact's phone number */
+  phone: varchar("phone", { length: 50 }),
+  /** Message or inquiry from the contact */
+  message: text("message"),
+  /** Equipment or product of interest */
+  equipmentInterest: text("equipmentInterest"),
+  /** Source website that submitted the lead (e.g., 'waukesha', 'powerpro') */
+  source: varchar("source", { length: 100 }).notNull(),
+  /** Additional metadata as JSON string */
+  metadata: text("metadata"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  emailIdx: index("email_idx").on(table.email),
+  createdAtIdx: index("created_at_idx").on(table.createdAt),
+  sourceIdx: index("source_idx").on(table.source),
+}));
+
+export type Lead = typeof leads.$inferSelect;
+export type InsertLead = typeof leads.$inferInsert;
